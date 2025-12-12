@@ -27,7 +27,7 @@ std::vector<JsonTrajectoryRecord> JsonlReader::read(const std::filesystem::path 
     }
     try
     {
-      nlohmann::json parsed = nlohmann::json::parse(line);
+      nlohmann::ordered_json parsed = nlohmann::ordered_json::parse(line);
       records.push_back({parsed, parseTrajectory(parsed)});
     }
     catch (const std::exception &e)
@@ -38,19 +38,19 @@ std::vector<JsonTrajectoryRecord> JsonlReader::read(const std::filesystem::path 
   return records;
 }
 
-Trajectory JsonlReader::parseTrajectory(const nlohmann::json &root)
+Trajectory JsonlReader::parseTrajectory(const nlohmann::ordered_json &root)
 {
   Trajectory trajectory;
-  const auto message_json = root.value("message", nlohmann::json::object());
-  const auto header_json = message_json.value("header", nlohmann::json::object());
-  const auto stamp_json = header_json.value("stamp", nlohmann::json::object());
+  const auto message_json = root.value("message", nlohmann::ordered_json::object());
+  const auto header_json = message_json.value("header", nlohmann::ordered_json::object());
+  const auto stamp_json = header_json.value("stamp", nlohmann::ordered_json::object());
 
   trajectory.header.seq = header_json.value("seq", 0u);
   trajectory.header.frame_id = header_json.value("frame_id", std::string{});
   trajectory.header.stamp.sec = stamp_json.value("sec", 0ll);
   trajectory.header.stamp.nanosec = stamp_json.value("nanosec", 0ll);
 
-  const auto points_json = message_json.value("points", nlohmann::json::array());
+  const auto points_json = message_json.value("points", nlohmann::ordered_json::array());
   trajectory.points.reserve(points_json.size());
   for (const auto &point_json : points_json)
   {
@@ -59,11 +59,11 @@ Trajectory JsonlReader::parseTrajectory(const nlohmann::json &root)
   return trajectory;
 }
 
-TrajectoryPoint JsonlReader::parsePoint(const nlohmann::json &point_json)
+TrajectoryPoint JsonlReader::parsePoint(const nlohmann::ordered_json &point_json)
 {
   TrajectoryPoint point;
-  point.time_from_start = parseDuration(point_json.value("time_from_start", nlohmann::json::object()));
-  point.pose = parsePose(point_json.value("pose", nlohmann::json::object()));
+  point.time_from_start = parseDuration(point_json.value("time_from_start", nlohmann::ordered_json::object()));
+  point.pose = parsePose(point_json.value("pose", nlohmann::ordered_json::object()));
   point.longitudinal_velocity_mps = point_json.value("longitudinal_velocity_mps", 0.0);
   point.lateral_velocity_mps = point_json.value("lateral_velocity_mps", 0.0);
   point.acceleration_mps2 = point_json.value("acceleration_mps2", 0.0);
@@ -73,7 +73,7 @@ TrajectoryPoint JsonlReader::parsePoint(const nlohmann::json &point_json)
   return point;
 }
 
-Duration JsonlReader::parseDuration(const nlohmann::json &duration_json)
+Duration JsonlReader::parseDuration(const nlohmann::ordered_json &duration_json)
 {
   Duration duration;
   duration.sec = duration_json.value("sec", 0);
@@ -81,15 +81,15 @@ Duration JsonlReader::parseDuration(const nlohmann::json &duration_json)
   return duration;
 }
 
-Pose JsonlReader::parsePose(const nlohmann::json &pose_json)
+Pose JsonlReader::parsePose(const nlohmann::ordered_json &pose_json)
 {
   Pose pose;
-  pose.position = parsePosition(pose_json.value("position", nlohmann::json::object()));
-  pose.orientation = parseOrientation(pose_json.value("orientation", nlohmann::json::object()));
+  pose.position = parsePosition(pose_json.value("position", nlohmann::ordered_json::object()));
+  pose.orientation = parseOrientation(pose_json.value("orientation", nlohmann::ordered_json::object()));
   return pose;
 }
 
-Position JsonlReader::parsePosition(const nlohmann::json &position_json)
+Position JsonlReader::parsePosition(const nlohmann::ordered_json &position_json)
 {
   Position position;
   position.x = position_json.value("x", 0.0);
@@ -98,7 +98,7 @@ Position JsonlReader::parsePosition(const nlohmann::json &position_json)
   return position;
 }
 
-Orientation JsonlReader::parseOrientation(const nlohmann::json &orientation_json)
+Orientation JsonlReader::parseOrientation(const nlohmann::ordered_json &orientation_json)
 {
   Orientation orientation;
   orientation.x = orientation_json.value("x", 0.0);

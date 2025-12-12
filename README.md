@@ -32,4 +32,8 @@ Each scenario:
 3. Timestamps increase monotonically by 150–200 ms between consecutive messages.
 4. `message.header.stamp.sec`/`nanosec` mirror the emitted `timestamp`.
 5. The output filename appends `_scenario_X` to the original base name and lands in `output/`.
-# OSS_TEST_HELPER
+## Output format guarantees
+
+- Each emitted line reorders keys to match the reference layout (top-level `topic`, `timestamp`, `message`; header stamp before `frame_id`; consistent field ordering inside each trajectory point) while keeping the message shrunk to a single line.
+- The serializer emits `": "` and `", "` separators, stabilizes numeric precision, and double-checks that the first three lines start with `{"topic":`, contain the expected whitespace, and expose the top-level key order.
+- After a scenario run, the processor echoes the first 200 characters of the reference and generated first lines so you can visually confirm the serialized string, while the new validator also enforces `"header": {"stamp": {"sec": …, "nanosec": …}, "frame_id": …}` ordering.

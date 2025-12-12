@@ -6,6 +6,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <fstream>
 #include <thread>
 
 #include <nlohmann/json.hpp>
@@ -14,12 +15,39 @@ namespace
 {
 constexpr std::int64_t kNanosecondsInSecond = 1'000'000'000;
 
-void updateJsonTimestamp(nlohmann::json &record, std::int64_t timestamp_ns)
+void updateJsonTimestamp(nlohmann::ordered_json &record, std::int64_t timestamp_ns)
 {
   record["timestamp"] = timestamp_ns;
   auto &stamp = record["message"]["header"]["stamp"];
   stamp["sec"] = timestamp_ns / kNanosecondsInSecond;
   stamp["nanosec"] = timestamp_ns % kNanosecondsInSecond;
+}
+
+std::string readFirstNonEmptyLine(const std::filesystem::path &path)
+{
+  std::ifstream stream(path);
+  if (!stream)
+  {
+    return {};
+  }
+  std::string line;
+  while (std::getline(stream, line))
+  {
+    if (!line.empty())
+    {
+      return line;
+    }
+  }
+  return {};
+}
+
+std::string snippet(const std::string &line, std::size_t limit = 200)
+{
+  if (line.size() <= limit)
+  {
+    return line;
+  }
+  return line.substr(0, limit);
 }
 }  // namespace
 
@@ -47,36 +75,48 @@ void Processor::processScenario(int scenario_id)
   const auto output_file = prepareOutputPath(input_file.filename(), scenario_id);
 
   auto records = reader_.read(input_file);
-  JsonlWriter writer(output_file);
 
   std::cout << "[Processor] processing " << records.size() << " messages\n";
   std::int64_t current_ts_ns =
     std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch())
       .count();
 
-  for (std::size_t index = 0; index < records.size(); ++index)
   {
-    auto &record = records[index];
-    updateJsonTimestamp(record.raw, current_ts_ns);
-
-    const auto sec = current_ts_ns / kNanosecondsInSecond;
-    const auto nanosec = current_ts_ns % kNanosecondsInSecond;
-    record.trajectory.header.stamp.sec = sec;
-    record.trajectory.header.stamp.nanosec = nanosec;
-
-    std::cout << "  [message " << (index + 1) << "] ts=" << current_ts_ns
-              << " points=" << record.trajectory.points.size() << "\n";
-
-    writer.append(record.raw);
-
-    if (index + 1 < records.size())
+    JsonlWriter writer(output_file);
+    for (std::size_t index = 0; index < records.size(); ++index)
     {
-      const int delay_ms = interval_dist_(rng_);
-      std::this_thread::sleep_for(std::chrono::milliseconds(delay_ms));
-      current_ts_ns += static_cast<std::int64_t>(delay_ms) * 1'000'000;
+      auto &record = records[index];
+      updateJsonTimestamp(record.raw, current_ts_ns);
+
+      const auto sec = current_ts_ns / kNanosecondsInSecond;
+      const auto nanosec = current_ts_ns % kNanosecondsInSecond;
+      record.trajectory.header.stamp.sec = sec;
+      record.trajectory.header.stamp.nanosec = nanosec;
+
+      std::cout << "  [message " << (index + 1) << "] ts=" << current_ts_ns
+                << " points=" << record.trajectory.points.size() << "\n";
+
+      writer.append(record.raw);
+
+      if (index + 1 < records.size())
+      {
+        const int delay_ms = interval_dist_(rng_);
+        std::this_thread::sleep_for(std::chrono::milliseconds(delay_ms));
+        current_ts_ns += static_cast<std::int64_t>(delay_ms) * 1'000'000;
+      }
     }
   }
 
+  const auto reference_sample = readFirstNonEmptyLine(input_file);
+  if (!reference_sample.empty())
+  {
+    std::cout << "[Processor] reference first line snippet: " << snippet(reference_sample) << "\n";
+  }
+  const auto output_sample = readFirstNonEmptyLine(output_file);
+  if (!output_sample.empty())
+  {
+    std::cout << "[Processor] output first line snippet: " << snippet(output_sample) << "\n";
+  }
   std::cout << "[Processor] output saved to " << output_file << "\n";
 }
 
