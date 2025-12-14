@@ -313,9 +313,7 @@ CMakeFiles/OSS_TEST_HELPER.dir/src/jsonl_reader.cpp.o: ../src/jsonl_reader.cpp \
 CMakeFiles/OSS_TEST_HELPER.dir/src/jsonl_writer.cpp.o: ../src/jsonl_writer.cpp \
   /usr/include/stdc-predef.h \
   ../src/jsonl_writer.hpp \
-  /usr/include/c++/11/filesystem \
-  /usr/include/c++/11/bits/fs_fwd.h \
-  /usr/include/c++/11/system_error \
+  /usr/include/c++/11/cstddef \
   /usr/include/x86_64-linux-gnu/c++/11/bits/c++config.h \
   /usr/include/x86_64-linux-gnu/c++/11/bits/os_defines.h \
   /usr/include/features.h \
@@ -328,6 +326,10 @@ CMakeFiles/OSS_TEST_HELPER.dir/src/jsonl_writer.cpp.o: ../src/jsonl_writer.cpp \
   /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
   /usr/include/x86_64-linux-gnu/c++/11/bits/cpu_defines.h \
   /usr/include/c++/11/pstl/pstl_config.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stddef.h \
+  /usr/include/c++/11/filesystem \
+  /usr/include/c++/11/bits/fs_fwd.h \
+  /usr/include/c++/11/system_error \
   /usr/include/x86_64-linux-gnu/c++/11/bits/error_constants.h \
   /usr/include/c++/11/cerrno \
   /usr/include/errno.h \
@@ -346,7 +348,6 @@ CMakeFiles/OSS_TEST_HELPER.dir/src/jsonl_writer.cpp.o: ../src/jsonl_writer.cpp \
   /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
   /usr/include/x86_64-linux-gnu/bits/floatn.h \
   /usr/include/x86_64-linux-gnu/bits/floatn-common.h \
-  /usr/lib/gcc/x86_64-linux-gnu/11/include/stddef.h \
   /usr/lib/gcc/x86_64-linux-gnu/11/include/stdarg.h \
   /usr/include/x86_64-linux-gnu/bits/wchar.h \
   /usr/include/x86_64-linux-gnu/bits/types/wint_t.h \
@@ -553,7 +554,6 @@ CMakeFiles/OSS_TEST_HELPER.dir/src/jsonl_writer.cpp.o: ../src/jsonl_writer.cpp \
   /usr/include/c++/11/bits/stl_bvector.h \
   /usr/include/c++/11/bits/vector.tcc \
   /usr/include/c++/11/pstl/execution_defs.h \
-  /usr/include/c++/11/cstddef \
   /usr/include/c++/11/iterator \
   /usr/include/c++/11/bits/stream_iterator.h \
   /usr/include/c++/11/memory \
@@ -615,7 +615,8 @@ CMakeFiles/OSS_TEST_HELPER.dir/src/jsonl_writer.cpp.o: ../src/jsonl_writer.cpp \
   /usr/include/c++/11/cstring \
   /usr/include/string.h \
   /usr/include/strings.h \
-  /usr/include/c++/11/any
+  /usr/include/c++/11/any \
+  ../src/pretty_json_single_line_serializer.hpp
 
 CMakeFiles/OSS_TEST_HELPER.dir/src/main.cpp.o: ../src/main.cpp \
   /usr/include/stdc-predef.h \
@@ -1747,6 +1748,8 @@ CMakeFiles/OSS_TEST_HELPER.dir/src/trigger.cpp.o: ../src/trigger.cpp \
 /usr/include/c++/11/bits/stl_iterator_base_types.h:
 
 /usr/include/c++/11/cstdlib:
+
+../src/pretty_json_single_line_serializer.hpp:
 
 /usr/include/c++/11/bit:
 

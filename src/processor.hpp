@@ -21,6 +21,10 @@ private:
   std::filesystem::path project_root_;
   JsonlReader reader_;
   std::mt19937 rng_;
-  std::uniform_int_distribution<int> interval_dist_{140, 188};
+//  std::uniform_int_distribution<int> interval_dist_{140, 188};
+  std::uniform_int_distribution<int64_t> interval_dist_ns_{
+    140'124'091,   // 140 ms
+    188'221'083    // 188 ms
+};
 };
 }  // namespace oss_test_helper

@@ -100,9 +100,10 @@ void Processor::processScenario(int scenario_id)
 
       if (index + 1 < records.size())
       {
-        const int delay_ms = interval_dist_(rng_);
-        std::this_thread::sleep_for(std::chrono::milliseconds(delay_ms));
-        current_ts_ns += static_cast<std::int64_t>(delay_ms) * 1'000'000;
+        int64_t delay_ns = interval_dist_ns_(rng_);
+        //int64_t delay_ns = static_cast<int64_t>(delay_ms * 1e6);
+        std::this_thread::sleep_for(std::chrono::nanoseconds(delay_ns));
+        current_ts_ns += static_cast<std::int64_t>(delay_ns);
       }
     }
   }
